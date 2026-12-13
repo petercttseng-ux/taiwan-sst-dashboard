@@ -8,6 +8,22 @@
 
 ---
 
+## 🆕 即時海溫（v2，2026-12 改版）
+
+首頁改為**每日自動更新**之即時海溫儀表板（舊版長期分析移至 [`analysis.html`](https://petercttseng-ux.github.io/taiwan-sst-dashboard/analysis.html)）：
+
+- **資料**：NASA JPL GHRSST MUR L4 v4.1（與水試所海溫圖同一底層產品），經 NOAA CoastWatch ERDDAP 取得；距平以 MUR 2003–2014 氣候值為基期。
+- **自動更新**：`.github/workflows/update-live.yml` 每日 01:30、13:30 UTC 執行 `tools/fetch_live.py`，將結果寫入 `data/live/` 並自動提交。可於 Actions 頁面手動觸發。
+- **內容**：今日摘要與 KPI、可播放 30 日之水溫／距平／7 日變化地圖（含等溫線、滑鼠即時讀值）、11 個海域現況與迷你走勢、最近一年海域趨勢（水溫 vs 氣候值、距平）、16 個沿岸與漁場測點（含偏暖/偏冷與低溫/高溫提醒）。
+
+| 檔案 | 內容 |
+|---|---|
+| `data/live/latest.json` | 最近 30 日 0.25° 水溫與距平場、各海域與測點序列 |
+| `data/live/history.json` | 各海域逐日平均（0.5° 取樣，最多保留 730 日，增量更新） |
+| `data/live/land.json` | 0.05° 陸地遮罩 |
+
+本機手動更新：`python3 tools/fetch_live.py`（僅需 Python 標準函式庫）。
+
 ## 資料集 Dataset
 
 | 項目 | 內容 |
