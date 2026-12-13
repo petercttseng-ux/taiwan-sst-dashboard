@@ -22,11 +22,20 @@ jobs:
         with:
           python-version: '3.12'
       - name: 取得 MUR SST 最新資料
-        run: python3 tools/fetch_live.py
+        run: |
+          key() { python3 -c "import json;d=json.load(open('data/live/latest.json'));print(d['latest'],d['anom_latest'])" 2>/dev/null || echo none; }
+          echo "BEFORE=$(key)" >> "$GITHUB_ENV"
+          python3 tools/fetch_live.py
+          echo "AFTER=$(key)" >> "$GITHUB_ENV"
       - name: 提交更新
         run: |
           git config user.name  "sst-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$BEFORE" = "$AFTER" ]; then
+            echo "資料日期未變（$AFTER），不提交"
+            git checkout -- data/live
+            exit 0
+          fi
           git add data/live
           if git diff --cached --quiet; then
             echo "沒有新資料"
