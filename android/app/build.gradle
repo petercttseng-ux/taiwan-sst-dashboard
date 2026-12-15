@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' version '8.10.1' }
+android {
+    namespace 'tw.sst.dashboard'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'tw.sst.dashboard'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+}
