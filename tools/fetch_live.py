@@ -66,6 +66,8 @@ def get(url, tries=4):
             with urllib.request.urlopen(req, timeout=300) as r:
                 return r.read().decode('utf-8')
         except urllib.error.HTTPError as e:
+            if e.code in (401, 403, 429):
+                raise  # 存取遭拒或限流，留待下一次排程
             body = e.read().decode('utf-8', 'replace')[:300]
             if e.code == 404 and 'nRows = 0' in body or 'no data' in body.lower():
                 return ''
