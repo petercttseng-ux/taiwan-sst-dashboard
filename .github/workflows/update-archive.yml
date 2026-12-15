@@ -1,8 +1,9 @@
 name: 每日增補長期分析資料 Update analysis archive
 
+# 注意：GitHub 主機（海外）連不到 www.tfrin.gov.tw（連線逾時），故不排程；
+# 每日增補改由使用者臺灣端電腦下載影像後，以 `tools/update_archive.py --local` 執行並推送。
+# 此 workflow 保留手動觸發，供日後網站開放海外連線時使用。
 on:
-  schedule:
-    - cron: '47 2,8 * * *'   # 每日 10:47、16:47（臺灣時間）；水試所多於上班時間上傳影像
   workflow_dispatch:
 
 permissions:

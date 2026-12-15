@@ -26,7 +26,7 @@
 
 ### 長期分析資料自動增補（analysis.html）
 
-- `.github/workflows/update-archive.yml` 每日 02:47、08:47 UTC（臺灣 10:47、16:47）執行 `tools/update_archive.py`。
+- 水試所網站拒絕海外連線（GitHub Actions 逾時），因此每日增補由臺灣端排程執行：每日 07:49 衛星水溫影片排程先在使用者電腦下載最新 7 日影像，再執行 `tools/update_archive.py --local <影像資料夾>` 並推送本儲存庫。`.github/workflows/update-archive.yml` 僅保留手動觸發。
 - 流程：由已提交之 `data/sst_cube.png` + `data/meta.json` 重建立方 → 讀取水試所「衛星水溫影像圖」列表，從詳細頁內嵌檔名取得資料日期（不需 OCR）→ 只下載晚於立方最後一日之影像並以 `sst_core.decode` 反演 → 執行 `build_web.py` 重建 `sst_cube.png`、`clim_cube.png`、`meta.json`、`series.json`、`monthly.json` 並自動提交。無新影像時不提交。
 - 氣候值改由量化後（0.15 °C）之立方計算，與原始浮點立方相比各分區氣候值差異 ≤ 0.03 °C。`qc.json`（原始檔案庫 QC 統計）不受影響。
 - 本機測試：`python3 tools/update_archive.py --local <資料夾>`（檔名 `sst_YYYYMMDD.png`）。
