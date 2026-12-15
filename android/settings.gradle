@@ -1,3 +1,4 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 rootProject.name = 'TaiwanSST'
 include ':app'
+dependencyResolutionManagement { repositories { google(); mavenCentral() } }
