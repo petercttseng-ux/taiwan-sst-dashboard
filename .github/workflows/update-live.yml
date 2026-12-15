@@ -1,12 +1,13 @@
-name: 每日更新最新海溫 Update live SST
+name: 每小時檢查最新海溫 Update live SST
 
 on:
   schedule:
-    - cron: '30 1,4,7,13 * * *'   # 每日 09:30、12:30、15:30、21:30（臺灣時間）
+    - cron: '30 * * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: update-live
@@ -27,7 +28,9 @@ jobs:
           echo "BEFORE=$(key)" >> "$GITHUB_ENV"
           python3 tools/fetch_live.py
           echo "AFTER=$(key)" >> "$GITHUB_ENV"
-      - name: 提交更新
+      - name: 提交更新並重建網站
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name  "sst-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -43,4 +46,7 @@ jobs:
             d=$(python3 -c "import json;print(json.load(open('data/live/latest.json'))['latest'])")
             git commit -m "Live SST update: ${d}"
             git push
+            # GITHUB_TOKEN 的提交不會自動觸發分支型 Pages 建置
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
           fi

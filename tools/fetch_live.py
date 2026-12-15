@@ -128,6 +128,16 @@ def main():
     t_anom = last_time('jplMURSST41anom1day')
     print('latest SST %s, anomaly %s' % (t_sst, t_anom))
     end = dt.date.fromisoformat(t_sst)
+    dt.date.fromisoformat(t_anom)
+    path = os.path.join(OUT, 'latest.json')
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            prev = json.load(f)
+        if t_sst < prev['latest'] or t_anom < prev['anom_latest']:
+            raise ValueError('來源日期倒退，保留原資料')
+        if t_sst == prev['latest'] and min(t_sst, t_anom) == prev['anom_latest']:
+            print('沒有新日期，略過網格下載')
+            return
 
     # ---------- 1) 最近 30 日 0.25° 場 ----------
     f0 = (end - dt.timedelta(days=FIELD_DAYS - 1)).isoformat()
@@ -146,6 +156,12 @@ def main():
                 for la in lats for lo in lons]
 
     frames = [dict(date=d, sst=pack(sst[d]), anom=pack(anom.get(d))) for d in dates]
+
+    if len(frames) != FIELD_DAYS or dates[-1] != t_sst or any(
+            not any(v is not None for v in fr['sst']) or
+            (fr['date'] <= t_anom and not any(v is not None for v in fr['anom'] or []))
+            for fr in frames):
+        raise ValueError('海溫或距平網格不完整')
 
     # 測點：最近之有效格點
     lastf = sst[dates[-1]]
@@ -175,10 +191,6 @@ def main():
         latest=t_sst, anom_latest=min(t_sst, t_anom),
         grid=dict(lon0=LON0, lat1=LAT1, d=0.25, nlon=nlon, nlat=nlat, scale=0.01),
         dates=dates, frames=frames, spots=spots, regions=regions)
-    with open(os.path.join(OUT, 'latest.json'), 'w', encoding='utf-8') as f:
-        json.dump(latest, f, ensure_ascii=False, separators=(',', ':'))
-    print('latest.json: %d frames, last %s' % (len(frames), dates[-1]))
-
     # ---------- 2) 各海域逐日歷史（增量） ----------
     hp = os.path.join(OUT, 'history.json')
     hist = json.load(open(hp, encoding='utf-8')) if os.path.exists(hp) else dict(days={})
@@ -190,6 +202,8 @@ def main():
     if start <= end:
         hs = chunked('jplMURSST41', 'analysed_sst', start.isoformat(), t_sst, 50, 92)
         ha = chunked('jplMURSST41anom1day', 'sstAnom', start.isoformat(), min(t_sst, t_anom), 50, 92)
+        if t_sst not in hs or any(d <= t_anom and d not in ha for d in hs):
+            raise ValueError('海域歷史資料不完整')
         for d in sorted(hs):
             rec = dict(sst={}, anom=None)
             for rid, _, box in REGIONS:
@@ -201,6 +215,10 @@ def main():
     days = {d: days[d] for d in keep}
     hist = dict(generated=latest['generated'], stride=0.5,
                 regions=[dict(id=r, zh=z, box=b) for r, z, b in REGIONS], days=days)
+    with open(os.path.join(OUT, 'latest.json'), 'w', encoding='utf-8') as f:
+        json.dump(latest, f, ensure_ascii=False, separators=(',', ':'))
+    print('latest.json: %d frames, last %s' % (len(frames), dates[-1]))
+
     with open(hp, 'w', encoding='utf-8') as f:
         json.dump(hist, f, ensure_ascii=False, separators=(',', ':'))
     print('history.json: %d days (%s → %s)' % (len(days), keep[0], keep[-1]))

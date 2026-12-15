@@ -10,10 +10,10 @@
 
 ## 🆕 即時海溫（v2，2026-12 改版）
 
-首頁改為**每日自動更新**之即時海溫儀表板（舊版長期分析移至 [`analysis.html`](https://petercttseng-ux.github.io/taiwan-sst-dashboard/analysis.html)）：
+首頁改為**每小時檢查更新**之即時海溫儀表板（舊版長期分析移至 [`analysis.html`](https://petercttseng-ux.github.io/taiwan-sst-dashboard/analysis.html)）：
 
 - **資料**：NASA JPL GHRSST MUR L4 v4.1（與水試所海溫圖同一底層產品），經 NOAA CoastWatch ERDDAP 取得；距平以 MUR 2003–2014 氣候值為基期。
-- **自動更新**：`.github/workflows/update-live.yml` 每日 01:30、13:30 UTC 執行 `tools/fetch_live.py`，將結果寫入 `data/live/` 並自動提交。可於 Actions 頁面手動觸發。
+- **自動更新**：`.github/workflows/update-live.yml` 每小時第 30 分 執行 `tools/fetch_live.py`，有新日期時重新分析每日網格，將結果寫入 `data/live/` 並自動提交及要求 Pages 重建。可於 Actions 頁面手動觸發。
 - **內容**：今日摘要與 KPI、可播放 30 日之水溫／距平／7 日變化地圖（含等溫線、滑鼠即時讀值）、11 個海域現況與迷你走勢、最近一年海域趨勢（水溫 vs 氣候值、距平）、16 個沿岸與漁場測點（含偏暖/偏冷與低溫/高溫提醒）。
 
 | 檔案 | 內容 |
@@ -27,7 +27,7 @@
 ### 長期分析資料自動增補（analysis.html）
 
 - 水試所網站拒絕海外連線（GitHub Actions 逾時），因此每日增補由臺灣端排程執行：每日 07:49 衛星水溫影片排程先在使用者電腦下載最新 7 日影像，再執行 `tools/update_archive.py --local <影像資料夾>` 並推送本儲存庫。`.github/workflows/update-archive.yml` 僅保留手動觸發。
-- 流程：由已提交之 `data/sst_cube.png` + `data/meta.json` 重建立方 → 讀取水試所「衛星水溫影像圖」列表，從詳細頁內嵌檔名取得資料日期（不需 OCR）→ 只下載晚於立方最後一日之影像並以 `sst_core.decode` 反演 → 執行 `build_web.py` 重建 `sst_cube.png`、`clim_cube.png`、`meta.json`、`series.json`、`monthly.json` 並自動提交。無新影像時不提交。
+- 流程：由已提交之 `data/sst_cube.png` + `data/meta.json` 重建立方 → 讀取水試所「衛星水溫影像圖」列表，從詳細頁內嵌檔名取得資料日期（不需 OCR）→ 只下載晚於立方最後一日之影像並以 `sst_core.decode` 反演 → 執行 `build_web.py` 重建 `sst_cube.png`、`clim_cube.png`、`meta.json`、`series.json`、`monthly.json` 並自動提交及要求 Pages 重建。無新影像時不提交。
 - 氣候值改由量化後（0.15 °C）之立方計算，與原始浮點立方相比各分區氣候值差異 ≤ 0.03 °C。`qc.json`（原始檔案庫 QC 統計）不受影響。
 - 本機測試：`python3 tools/update_archive.py --local <資料夾>`（檔名 `sst_YYYYMMDD.png`）。
 
