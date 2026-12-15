@@ -22,11 +22,6 @@ a:hover{text-decoration:underline}
 .brand{display:flex;align-items:center;gap:12px}
 .top h1{margin:0;font-size:21px;font-weight:700;letter-spacing:.5px}
 .top .sub{font-size:12.5px;opacity:.82}
-.topnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.topnav a{color:#fff;padding:7px 14px;border-radius:999px;font-size:14px;opacity:.85}
-.topnav a:hover{background:rgba(255,255,255,.14);text-decoration:none;opacity:1}
-.topnav a.on{background:rgba(255,255,255,.2);opacity:1;font-weight:500}
-.topnav .mut{font-size:11.5px;opacity:.7}
 .fresh{margin-left:6px;font-size:12.5px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.95);color:var(--ok);font-weight:500;display:inline-flex;align-items:center;gap:6px}
 .fresh::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .fresh.stale{color:var(--amber)}

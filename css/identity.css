@@ -22,3 +22,52 @@
   .fri { gap: 8px; font-size: clamp(13px, 4vw, 16px); }
   .fri img { width: 40px; height: 40px; }
 }
+
+.main-links {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: clamp(5px,1vw,14px);
+  padding: 9px max(10px, (100% - 1020px)/2);
+  background: #073951;
+  box-shadow: 0 3px 9px #001c3026;
+}
+.main-links a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  border-radius: 10px;
+  background: #f1faff;
+  color: #064668;
+  font-size: clamp(15px,2vw,19px);
+  font-weight: 700;
+  text-decoration: none;
+}
+.main-links svg {
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.main-links a:hover { background: #bbf7f4; text-decoration: none; }
+.main-links a[aria-current] {
+  background: #ffce62;
+  color: #112f43;
+  box-shadow: inset 0 -4px #ee9822;
+}
+.main-links a:focus-visible { outline: 3px solid #65e7fc; outline-offset: 2px; }
+#forecast {scroll-margin-top: 76px}
+@media(max-width: 480px) {
+  .main-links a {gap: 4px}
+  .main-links svg {width: 16px}
+}
+@media(max-width: 339px) {
+  .main-links svg {display:none}
+}

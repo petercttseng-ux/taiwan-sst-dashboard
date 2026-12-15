@@ -613,6 +613,7 @@
     $('#trSel').value = S.sel;
     renderRegions(); drawMap(); renderTrend(); renderSpots();
     $('#loading').style.display = 'none';
+    if (location.hash === "#forecast") document.getElementById("forecast").scrollIntoView();
     watchUpdates();
   }).catch(function (e) {
     console.error(e);
