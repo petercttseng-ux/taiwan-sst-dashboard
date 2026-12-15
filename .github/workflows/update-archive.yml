@@ -1,0 +1,49 @@
+name: 每日增補長期分析資料 Update analysis archive
+
+on:
+  schedule:
+    - cron: '47 2,8 * * *'   # 每日 10:47、16:47（臺灣時間）；水試所多於上班時間上傳影像
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 安裝套件
+        run: pip install numpy pillow
+      - name: 下載水試所新影像並重建分析資料
+        id: run
+        run: |
+          set +e
+          python3 tools/update_archive.py
+          code=$?
+          set -e
+          if [ $code -eq 3 ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ $code -ne 0 ]; then exit $code; fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "added=$(cat out/added.txt)" >> "$GITHUB_OUTPUT"
+      - name: 提交更新
+        if: steps.run.outputs.changed == 'true'
+        run: |
+          git config user.name  "sst-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/sst_cube.png data/clim_cube.png data/meta.json data/series.json data/monthly.json
+          if git diff --cached --quiet; then echo "沒有變更"; exit 0; fi
+          git commit -m "Archive update: ${{ steps.run.outputs.added }}"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 10
+          done
+          exit 1
