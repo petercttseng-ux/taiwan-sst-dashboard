@@ -1,0 +1,21 @@
+name: Build Taiwan SST for iOS
+on:
+  push:
+    branches: [ios-app]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build iPhone and iPad simulator app
+        run: |
+          xcodebuild -project ios/TaiwanSST.xcodeproj -scheme TaiwanSST -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/TaiwanSST.app TaiwanSST-Simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TaiwanSST-Simulator
+          path: TaiwanSST-Simulator.zip
