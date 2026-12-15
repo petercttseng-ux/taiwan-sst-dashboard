@@ -5,19 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>臺灣周邊海域衛星遙測海面水溫時空分布儀表板</title>
 <meta name="description" content="Taiwan Seas Satellite SST Spatiotemporal Dashboard — 由水產試驗所每日衛星海溫圖反演之 0.25° 網格海溫資料集">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d1620'/%3E%3Cpath d='M3 21c3-4 5 3 8-1s5 3 8-1 5 3 8-1' stroke='%234fc3f7' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='9' r='4' fill='%23ff7043'/%3E%3C/svg%3E">
+<link rel="icon" href="fri-logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/identity.css">
 </head>
 <body>
 
 <div id="loading"><div class="spin"></div><div>載入資料中 Loading dataset…</div></div>
 
 <header>
+  <div class="fri"><img src="fri-logo.jpg" alt="" width="48" height="48"><span>農業部水產試驗所 <strong>AI應用小組</strong></span></div>
   <h1>臺灣周邊海域衛星遙測海面水溫時空分布儀表板</h1>
-  <div class="sub"><a href="./">← 回到即時海溫概況（每日自動更新）</a></div>
+  <div class="sub"><a href="./">← 回到即時海溫概況（每小時檢查更新）</a></div>
   <div class="sub">Taiwan Seas Satellite Sea Surface Temperature (SST) Spatiotemporal Dashboard　·
     資料來源 <b>農業部水產試驗所每日衛星海溫圖</b>（GHRSST MUR L4, JPL）　·
     覆蓋 <span id="hdr-range">—</span>　·　<span id="hdr-n">—</span> 日　·　0.25° 網格</div>

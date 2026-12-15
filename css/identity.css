@@ -1,0 +1,24 @@
+.fri {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: white;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #ffffff38;
+}
+.top .fri {
+  max-width: 1360px;
+  margin: auto;
+  padding: 12px 24px;
+}
+.fri img { flex: none; border-radius: 50%; }
+.fri strong { color: #a3f6ec; white-space: nowrap; }
+@media (max-width: 600px) {
+  .top .fri { padding: 10px 14px; }
+  .fri { gap: 8px; font-size: clamp(13px, 4vw, 16px); }
+  .fri img { width: 40px; height: 40px; }
+}
