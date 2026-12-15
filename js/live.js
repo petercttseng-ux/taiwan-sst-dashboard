@@ -535,11 +535,85 @@
   }
 
   /* ---------------- 啟動 ---------------- */
+  function watchUpdates() {
+    var panel = document.createElement('div'), label = document.createElement('span');
+    var button = document.createElement('button'), busy = false, checked = 0;
+    panel.style.cssText = 'font-size:13px;margin:6px 0;line-height:1.6';
+    label.setAttribute('role', 'status');
+    button.type = 'button';
+    button.textContent = '立即檢查';
+    button.style.cssText = 'margin-left:8px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:3px 8px;cursor:pointer';
+    panel.append(label, button);
+    $('#heroDate').after(panel);
+    var interval = 15 * 60000;
+    function report(msg) {
+      label.textContent = msg + ' · 臺灣時間 ' + new Date().toLocaleTimeString('zh-TW',
+        {timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false}) + ' · 每 15 分鐘檢查';
+    }
+    async function read(base, name) {
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 20000);
+      try {
+        var response = await fetch(base + name + '.json', {cache:'no-cache',signal:controller.signal});
+        if (!response.ok) throw Error('HTTP ' + response.status);
+        return await response.json();
+      } finally { clearTimeout(timer); }
+    }
+    async function refresh(base) {
+      var next = await read(base, 'latest');
+      if (!next.latest || !next.generated || next.latest < L.latest ||
+          (next.anom_latest || '') < (L.anom_latest || '')) throw Error('資料日期倒退');
+      if (next.generated === L.generated && next.latest === L.latest && next.anom_latest === L.anom_latest) return false;
+      if (next.generated < L.generated) throw Error('版本過舊');
+      var hist = await read(base, 'history');
+      if (hist.generated !== next.generated || !hist.days[next.latest] ||
+          next.frames.length < 8 || next.frames.at(-1).date !== next.latest ||
+          next.frames.some(function(f){return !f.sst || f.sst.length !== next.grid.nlon * next.grid.nlat ||
+            !f.sst.some(Number.isFinite) || (f.anom && f.anom.length !== f.sst.length);}) ||
+          !next.regions.length || !next.spots.length) throw Error('資料不完整');
+      var old = L, history = H, frame = S.frame;
+      function render() {
+        $('#slider').max = L.frames.length - 1;
+        renderHero(); renderRegions(); drawMap(); renderTrend(); renderSpots();
+      }
+      try {
+        L = next; H = hist; prep();
+        if (S.mode === 'anom' && lastAnomIdx() >= 0) S.frame = lastAnomIdx();
+        render();
+      } catch(e) {
+        L = old; H = history; S.frame = frame; render(); throw e;
+      }
+      return true;
+    }
+    async function check() {
+      if (busy || document.hidden) return;
+      busy = button.disabled = true;
+      label.textContent = '正在檢查海溫資料…';
+      try {
+        var changed;
+        try { changed = await refresh('https://raw.githubusercontent.com/petercttseng-ux/taiwan-sst-dashboard/main/data/live/'); }
+        catch (err) {
+          changed = await refresh('data/live/');
+          report(changed ? '已更新網站資料' : '僅查到網站版本，請留意資料日期');
+          return;
+        }
+        report(changed ? '已更新海溫資料' : '已檢查，無新版');
+      } catch(e) { report('檢查失敗，保留原資料'); }
+      finally { checked = Date.now(); busy = button.disabled = false; }
+    }
+    button.onclick = check;
+    document.addEventListener('visibilitychange', function(){ if (Date.now()-checked >= interval) check(); });
+    window.addEventListener('online', check);
+    setInterval(check, interval);
+    check();
+  }
+
   load().then(function () {
     renderHero(); setupMap(); setupPlayer(); setupTrend(); setupSpots();
     $('#trSel').value = S.sel;
     renderRegions(); drawMap(); renderTrend(); renderSpots();
     $('#loading').style.display = 'none';
+    watchUpdates();
   }).catch(function (e) {
     console.error(e);
     $('#loading').innerHTML = '<div class="err">資料載入失敗：' + e.message + '</div><div>請稍後重新整理，或改看 <a href="analysis.html">歷史分析</a>。</div>';
