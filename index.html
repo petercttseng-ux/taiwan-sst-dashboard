@@ -25,6 +25,7 @@
     </div>
     <nav class="topnav">
       <a href="./" class="on">即時概況</a>
+      <a href="#forecast">七日預報</a>
       <a href="analysis.html">歷史分析 <span class="mut">2018–2026</span></a>
       <span id="fresh" class="fresh">載入中…</span>
     </nav>
@@ -79,6 +80,26 @@
       </div>
       <div id="regionList" class="region-list"></div>
     </div>
+  </section>
+
+  <section class="card" id="forecast">
+    <div class="card-h wrap-h">
+      <h2>七日海溫預報 <small>模式預報 · °C</small></h2>
+      <select id="fcMetric" aria-label="預報統計方式">
+        <option value="mean">日平均海溫</option>
+        <option value="low">每日最低海溫</option>
+        <option value="high">每日最高海溫</option>
+      </select>
+    </div>
+    <p id="fcStatus" class="note" role="status">載入海溫預報中…</p>
+    <div id="fcSummary"></div>
+    <div class="table-wrap" tabindex="0" aria-label="海溫預報表，可左右捲動">
+      <table class="tbl" id="fcTable" aria-label="各測點每日海溫預報"></table>
+    </div>
+    <p class="note">色塊由藍至橙表示相對低溫至高溫。首末差為末日減首日。手機可左右滑動查看各日。</p>
+    <p class="note">依臺灣時間每日 24 筆逐時模式值計算，含當日已過時段。約 8 公里網格，近岸可能有差異。模式每日更新，本站每小時檢查。預報與上方衛星分析分開計算。</p>
+    <div class="note">來源為 <a href="https://open-meteo.com/en/docs/marine-weather-api">Open-Meteo Marine API</a>（Météo-France SST，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>） · Generated using E.U. Copernicus Marine Service Information
+      (<a href="https://doi.org/10.48670/moi-00017">MOI-00017</a>, <a href="https://doi.org/10.48670/moi-00016">MOI-00016</a>)</div>
   </section>
 
   <!-- 趨勢 -->
@@ -154,6 +175,7 @@
 
 <div id="loading" class="loading"><div class="spin"></div><div>載入最新海溫資料…</div></div>
 
+<script src="js/forecast.js"></script>
 <script src="js/live.js"></script>
 </body>
 </html>

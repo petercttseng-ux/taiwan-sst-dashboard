@@ -166,3 +166,9 @@ CTD／船載 ADCP 之 15 弧分網格氣候圖集著作權屬其原始產製單�
 本儲存庫未散布任何原始影像或原始觀測檔案。
 
 > 若上述現場觀測圖集之引用格式或釋出條件需調整，請告知以更新此段與儀表板之資料來源說明。
+
+## 七日海溫預報
+
+首頁 [七日預報](https://petercttseng-ux.github.io/taiwan-sst-dashboard/#forecast) 使用 [Open-Meteo Marine API](https://open-meteo.com/en/docs/marine-weather-api) 的 Météo-France SST（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。Generated using E.U. Copernicus Marine Service Information ([MOI-00017](https://doi.org/10.48670/moi-00017), [MOI-00016](https://doi.org/10.48670/moi-00016))。
+
+每小時第 12 分執行 `python tools/fetch_forecast.py`。沿用 16 個測點，依臺灣時間每日 24 個逐時值計算平均、最低及最高溫。檢查日期、座標、單位與完整性後，僅在預報改變時更新 `data/forecast.json`。失敗時保留前次檔案，網頁排除過期日期。與衛星資料分開處理。

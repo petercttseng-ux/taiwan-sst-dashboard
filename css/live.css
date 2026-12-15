@@ -159,3 +159,14 @@ select{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line)
   .toggles .hint{display:none}
   .card{padding:14px 12px}
 }
+
+#forecast {scroll-margin-top:12px}
+#fcSummary {font-size:14px;margin-bottom:12px}
+#fcTable {border-spacing:3px;border-collapse:separate;margin-bottom:10px}
+#fcTable :is(th,td) {cursor:auto;text-align:center;padding:6px 9px;border:0;border-radius:5px}
+#fcTable th:first-child {position:sticky;left:0;background:white;text-align:left;color:var(--fg)}
+#fcTable td {font-variant-numeric:tabular-nums}
+#fcTable tbody tr:hover th {background:var(--pri2)}
+@media(max-width:600px){
+  #fcTable th:first-child {white-space:normal;min-width:96px}
+}

@@ -1,0 +1,32 @@
+name: 每小時檢查七日海溫預報
+on:
+  schedule:
+    - cron: '12 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: update-live
+  cancel-in-progress: false
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/fetch_forecast.py
+      - name: 發布新預報
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/forecast.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name sst-bot
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git commit -m 'Update seven-day marine forecast'
+          git push
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
