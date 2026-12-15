@@ -19,3 +19,16 @@ jobs:
         with:
           name: TaiwanSST-Simulator
           path: TaiwanSST-Simulator.zip
+      - name: Launch on iPhone simulator
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c 'import sys,json; print(next(d["udid"] for runtime,ds in json.load(sys.stdin)["devices"].items() if ".iOS-" in runtime for d in ds if d["name"].startswith("iPhone")))')
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/TaiwanSST.app
+          xcrun simctl launch "$device" com.petercttseng.TaiwanSST
+          sleep 12
+          xcrun simctl io "$device" screenshot Home.png
+          xcrun simctl spawn "$device" launchctl list | grep 'UIKitApplication:com.petercttseng.TaiwanSST' | grep -E '^[0-9]+'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iPhone-preview
+          path: Home.png
