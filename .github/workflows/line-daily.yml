@@ -1,0 +1,31 @@
+name: 每日 05:00 水溫速預報推播 LINE
+
+on:
+  schedule:
+    # 20:50 UTC＝臺灣 04:50；GitHub 排程常延遲數分鐘，實際約 05:00 送達
+    - cron: '50 20 * * *'
+  workflow_dispatch:   # 可於 Actions 頁面手動測試
+
+permissions:
+  contents: read
+
+concurrency:
+  group: line-daily
+  cancel-in-progress: false
+
+jobs:
+  push-line:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 取用最新七日預報（失敗則沿用 repo 內版本）
+        run: python tools/fetch_forecast.py || echo "沿用既有 forecast.json"
+      - name: 產製速預報並推播
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_TO: ${{ secrets.LINE_TO }}
+        run: python tools/line_daily_report.py
